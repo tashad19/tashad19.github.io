@@ -8,8 +8,8 @@ const geistSans = Geist({ subsets: ["latin"], variable: "--font-geist-sans" });
 const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
 
 export const metadata: Metadata = {
-  title: "Misha Chernetsov",
-  description: "Software engineer in Austin, TX. Building AI agents at Superhuman. Work, side projects, and CV.",
+  title: "Tashadur Rahman",
+  description: "Software engineer in Bengaluru, IN. Building software at Elanco. Work, side projects, and CV.",
 };
 
 export default function RootLayout({

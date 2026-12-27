@@ -35,6 +35,68 @@ function shape(index: number) {
   return points;
 }
 
+const letterOutline = [
+  [-195, -185], [195, -185], [195, -65], [70, -65],
+  [70, 185], [-70, 185], [-70, -65], [-195, -65],
+];
+const studyCount = studies.length + 1;
+const letterStrands = 26;
+
+// A rounded "T" outline swept by the same twisting tube cross-section as the other studies.
+function letterShape() {
+  const n = letterOutline.length;
+  const lengths = letterOutline.map(([x, y], i) => {
+    const [nx, ny] = letterOutline[(i + 1) % n];
+    return Math.hypot(nx - x, ny - y);
+  });
+  const perimeter = lengths.reduce((sum, length) => sum + length, 0);
+  let path = Array.from({ length: samples }, (_, step) => {
+    let distance = step / samples * perimeter;
+    let edge = 0;
+    while (distance > lengths[edge]) distance -= lengths[edge++];
+    const [x, y] = letterOutline[edge];
+    const [nx, ny] = letterOutline[(edge + 1) % n];
+    const k = distance / lengths[edge];
+    return [x + (nx - x) * k, y + (ny - y) * k];
+  });
+  for (let pass = 0; pass < 3; pass++) {
+    path = path.map((_, step) => {
+      let sx = 0, sy = 0;
+      for (let d = -5; d <= 5; d++) {
+        const [x, y] = path[(step + d + samples) % samples];
+        sx += x;
+        sy += y;
+      }
+      return [sx / 11, sy / 11];
+    });
+  }
+
+  const points = new Float32Array(strands * samples * 3);
+  let i = 0;
+  for (let strand = 0; strand < strands; strand++) {
+    for (let step = 0; step < samples; step++) {
+      const t = step * 2 * PI / samples;
+      // Strands share paths so the narrow tube keeps clear gaps between lines.
+      const phase = Math.floor(strand * letterStrands / strands) * 2 * PI / letterStrands + 6 * t;
+      const [x0, y0] = path[step];
+      const [x1, y1] = path[(step + 1) % samples];
+      const [x2, y2] = path[(step + samples - 1) % samples];
+      const length = Math.hypot(x1 - x2, y1 - y2);
+      const nx = -(y1 - y2) / length, ny = (x1 - x2) / length;
+      const side = 40 * cos(phase);
+      const x = x0 + nx * side;
+      const y = y0 + ny * side;
+      const z = 100 * sin(2 * t) + 40 * sin(phase);
+      const turned = x * cos(0.4) + z * sin(0.4);
+      const depth = z * cos(0.4) - x * sin(0.4);
+      points[i++] = turned * cos(-0.12) - (y * cos(0.25) - depth * sin(0.25)) * sin(-0.12);
+      points[i++] = turned * sin(-0.12) + (y * cos(0.25) - depth * sin(0.25)) * cos(-0.12);
+      points[i++] = y * sin(0.25) + depth * cos(0.25);
+    }
+  }
+  return points;
+}
+
 function draw(ctx: CanvasRenderingContext2D, points: Float32Array, time: number) {
   const tiltX = 0.12 * sin(time * 0.63);
   const tiltY = 0.08 * sin(time * 0.85);
@@ -66,7 +128,7 @@ export function LineStudy() {
     ctx.strokeStyle = getComputedStyle(ctx.canvas).color;
     ctx.lineWidth = 1.2;
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const target = shape(index);
+    const target = index === 0 ? letterShape() : shape(index - 1);
     // Start from the last rendered frame, even if a previous morph was interrupted.
     const start = current.current?.slice();
     const points = current.current ??= target.slice();
@@ -119,9 +181,9 @@ export function LineStudy() {
     <button
       type="button"
       className="line-study group"
-      aria-label={`Change line drawing, ${index + 1} of ${studies.length}`}
+      aria-label={`Change line drawing, ${index + 1} of ${studyCount}`}
       title="Change line drawing"
-      onClick={() => setIndex((index + 1) % studies.length)}
+      onClick={() => setIndex((index + 1) % studyCount)}
     >
       <canvas ref={canvas} width="1100" height="1100" aria-hidden="true" />
       <span className="circle">
