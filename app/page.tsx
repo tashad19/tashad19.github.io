@@ -97,7 +97,7 @@ export default function Home() {
           </div>
           <h1>Tashadur<br />Rahman<span>.</span></h1>
           <p>
-            I'm a Software Engineer at <strong>Elanco</strong>, building software across full-stack applications and data platforms. I'm interested in intelligent systems, agentic AI, and creating products that solve meaningful problems.
+            I&apos;m a Software Engineer at <strong>Elanco</strong>, building software across full-stack applications and data platforms. I&apos;m interested in intelligent systems, agentic AI, and creating products that solve meaningful problems.
           </p>
           <Contact />
         </div>

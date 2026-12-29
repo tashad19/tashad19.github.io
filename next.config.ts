@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   output: 'export',
-  basePath: '', // Correct for tashadur.github.io
+  basePath: '', // Correct for tashad19.github.io
   images: {
     unoptimized: true,
   },
